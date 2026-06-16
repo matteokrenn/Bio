@@ -22,10 +22,7 @@
 
   html { scroll-behavior: smooth; }
 
-  body {<body>
-  <h1 style="font-size: 3rem; text-align: center; margin-top: 20px; color: var(--gold); text-shadow: var(--glow);">
-    von Matteo Krenn
-  </h1>
+  body {
     background: var(--space);
     color: #e0f0ff;
     font-family: 'Exo 2', sans-serif;
@@ -520,6 +517,10 @@
 </head>
 <body>
 
+<h1 style="font-size: 3rem; text-align: center; margin-top: 20px; color: var(--gold); text-shadow: var(--glow);">
+  von Matteo Krenn
+</h1>
+
 <!-- Cursor -->
 <div id="cursor"></div>
 <div id="cursor-dot"></div>
@@ -1011,8 +1012,6 @@
     ]},
   ];
 
-  // Convert lon/lat to equirectangular x,y on a texture strip
-  // x: 0..textureW = -180..180 lon, y: 0..textureH = 90..-90 lat
   const TW = 1024, TH = 512;
   function lonlatToXY(lon, lat) {
     return [
@@ -1021,12 +1020,10 @@
     ];
   }
 
-  // Build offscreen texture canvas
   const tex = document.createElement('canvas');
   tex.width = TW; tex.height = TH;
   const tc = tex.getContext('2d');
 
-  // Ocean
   const oceanGrad = tc.createLinearGradient(0, 0, 0, TH);
   oceanGrad.addColorStop(0,   '#0a2a6e');
   oceanGrad.addColorStop(0.3, '#1155aa');
@@ -1035,7 +1032,6 @@
   tc.fillStyle = oceanGrad;
   tc.fillRect(0, 0, TW, TH);
 
-  // Draw continents
   for (const cont of continents) {
     tc.beginPath();
     for (let i = 0; i < cont.pts.length; i++) {
@@ -1050,18 +1046,15 @@
     tc.stroke();
   }
 
-  // Ice caps (north pole area tint)
   const iceN = tc.createRadialGradient(TW/2, 0, 0, TW/2, 0, TH*0.18);
   iceN.addColorStop(0, 'rgba(220,235,255,0.9)');
   iceN.addColorStop(1, 'rgba(220,235,255,0)');
   tc.fillStyle = iceN;
   tc.fillRect(0, 0, TW, TH * 0.18);
 
-  // Cloud layer texture
   const cloudTex = document.createElement('canvas');
   cloudTex.width = TW; cloudTex.height = TH;
   const cc = cloudTex.getContext('2d');
-  // Random cloud patches
   const rng = (s) => { let x=s; return ()=>{ x=(x*9301+49297)%233280; return x/233280; }; };
   const rand = rng(42);
   for (let i = 0; i < 180; i++) {
@@ -1079,19 +1072,9 @@
     cc.fill();
   }
 
-  // ── Sphere projection renderer ──
-  let angle = 0;        // rotation angle in radians
+  let angle = 0;
   let cloudAngle = 0;
 
-  function sampleTexture(texCtx, u, v) {
-    // u,v in [0,1]
-    const px = Math.floor(u * TW) % TW;
-    const py = Math.floor(v * TH);
-    const d = texCtx.getImageData(px < 0 ? px + TW : px, Math.min(py, TH-1), 1, 1).data;
-    return [d[0], d[1], d[2], d[3]];
-  }
-
-  // Pre-read texture data for speed
   const earthData = tc.getImageData(0, 0, TW, TH);
   const cloudData = cc.getImageData(0, 0, TW, TH);
 
@@ -1107,53 +1090,44 @@
     const imgData = ctx.createImageData(S, S);
     const buf = imgData.data;
 
-    // Sun direction (upper-left)
     const sunX = -0.6, sunY = -0.5, sunZ = 0.8;
     const sunLen = Math.sqrt(sunX*sunX + sunY*sunY + sunZ*sunZ);
     const sx = sunX/sunLen, sy = sunY/sunLen, sz = sunZ/sunLen;
 
     for (let py = 0; py < S; py++) {
       for (let px = 0; px < S; px++) {
-        // Normalize to sphere coords
         const nx = (px - cx) / R;
         const ny = (py - cy) / R;
         const d2 = nx*nx + ny*ny;
-        if (d2 > 1) continue; // outside sphere
+        if (d2 > 1) continue;
 
         const nz = Math.sqrt(1 - d2);
 
-        // Sphere normal
         const dot = nx*sx + ny*sy + nz*sz;
         const diffuse = Math.max(0, dot);
         const ambient = 0.18;
         const light = ambient + diffuse * 0.82;
 
-        // Rotate sphere → lon/lat
-        // Apply tilt (x rotation ~15 deg)
         const tilt = 0.26;
         const ny2 = ny * Math.cos(tilt) - nz * Math.sin(tilt);
         const nz2 = ny * Math.sin(tilt) + nz * Math.cos(tilt);
 
-        const lat = Math.asin(-ny2);           // -π/2 .. π/2
-        const lon = Math.atan2(nx, nz2);       // -π .. π
+        const lat = Math.asin(-ny2);
+        const lon = Math.atan2(nx, nz2);
 
-        // UV with rotation offset
         const u = ((lon / (Math.PI * 2)) + angle / (Math.PI * 2) + 0.5 + 1) % 1;
         const v = (lat / Math.PI) + 0.5;
 
-        // Cloud UV with slightly different rotation
         const cu = ((lon / (Math.PI * 2)) + cloudAngle / (Math.PI * 2) + 0.5 + 1) % 1;
 
         const [r, g, b] = getPixel(earthData, u, v);
         const [cr, cg, cb, ca] = getPixel(cloudData, cu, v);
         const cf = ca / 255;
 
-        // Blend earth + clouds
         const fr = r * (1 - cf) + cr * cf;
         const fg = g * (1 - cf) + cg * cf;
         const fb = b * (1 - cf) + cb * cf;
 
-        // Apply lighting
         const idx2 = (py * S + px) * 4;
         buf[idx2 + 0] = Math.min(255, fr * light + (light > 0.5 ? 10 : 0));
         buf[idx2 + 1] = Math.min(255, fg * light);
@@ -1163,7 +1137,6 @@
     }
     ctx.putImageData(imgData, 0, 0);
 
-    // Atmosphere rim glow
     const grd = ctx.createRadialGradient(cx, cy, R * 0.88, cx, cy, R * 1.12);
     grd.addColorStop(0, 'rgba(60,140,255,0)');
     grd.addColorStop(0.6, 'rgba(80,160,255,0.13)');
@@ -1173,7 +1146,6 @@
     ctx.arc(cx, cy, R * 1.12, 0, Math.PI * 2);
     ctx.fill();
 
-    // Clip to circle
     ctx.save();
     ctx.globalCompositeOperation = 'destination-in';
     ctx.beginPath();
