@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Die Entstehung der Erde</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --space: #000008;
+    --deep: #020215;
+    --nebula: #0a0a2e;
+    --accent: #00d4ff;
+    --gold: #ffd700;
+    --fire: #ff6b35;
+    --green: #39ff14;
+    --purple: #9b59b6;
+    --glow: 0 0 20px var(--accent), 0 0 40px rgba(0,212,255,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--space);
+    color: #e0f0ff;
+    font-family: 'Exo 2', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  #cursor {
+    position: fixed;
+    width: 20px; height: 20px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s, border-color 0.3s;
+    mix-blend-mode: screen;
+  }
+  #cursor-dot {
+    position: fixed;
+    width: 5px; height: 5px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ─── STARFIELD ─── */
+  #starfield {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    from { opacity: 0.1; transform: scale(0.8); }
+    to   { opacity: 1;   transform: scale(1.2); }
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 1000;
+    background: rgba(0,0,8,0.7);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(0,212,255,0.2);
+    padding: 12px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900; font-size: 1.1rem;
+    color: var(--accent);
+    text-shadow: var(--glow);
+    letter-spacing: 3px;
+  }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a {
+    color: rgba(224,240,255,0.7);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.3s;
+    font-weight: 300;
+  }
+  .nav-links a:hover { color: var(--accent); text-shadow: var(--glow); }
+
+  /* ─── SECTIONS ─── */
+  section {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 100px 40px 60px;
+    overflow: hidden;
+  }
+
+  /* ─── HERO ─── */
+  #hero { text-align: center; }
+
+  .hero-planet-wrap {
+    width: 320px; height: 320px;
+    position: relative;
+    margin: 0 auto 50px;
+    animation: planetFloat 6s ease-in-out infinite;
+  }
+  #earth-canvas {
+    width: 320px !important;
+    height: 320px !important;
+    border-radius: 50%;
+    display: block;
+  }
+  .earth-glow {
+    position: absolute; inset: -25px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(50,150,255,0.22) 0%, transparent 70%);
+    animation: earthGlowPulse 4s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: -1;
+  }
+  @keyframes earthGlowPulse {
+    from { opacity: 0.6; transform: scale(0.97); }
+    to   { opacity: 1;   transform: scale(1.05); }
+  }
+  @keyframes planetFloat {
+    0%,100% { transform: translateY(0px); }
+    50%     { transform: translateY(-20px); }
+  }
+
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: 900;
+    letter-spacing: 6px;
+    line-height: 1.1;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #ffffff 0%, var(--accent) 40%, #ffffff 60%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: titleGlow 3s ease-in-out infinite alternate;
+    margin-bottom: 24px;
+  }
+  @keyframes titleGlow {
+    from { filter: drop-shadow(0 0 10px rgba(0,212,255,0.5)); }
+    to   { filter: drop-shadow(0 0 30px rgba(0,212,255,0.9)); }
+  }
+
+  .hero-sub {
+    font-size: 1.1rem; font-weight: 300; letter-spacing: 4px;
+    color: rgba(224,240,255,0.6);
+    text-transform: uppercase;
+    margin-bottom: 50px;
+  }
+
+  .scroll-indicator {
+    position: absolute; bottom: 40px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    animation: bounce 2s ease-in-out infinite;
+    color: rgba(0,212,255,0.6); font-size: 0.75rem; letter-spacing: 3px;
+  }
+  .scroll-arrow { font-size: 1.5rem; }
+  @keyframes bounce {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50%      { transform: translateX(-50%) translateY(10px); }
+  }
+
+  /* ─── SECTION STYLES ─── */
+  .section-inner {
+    max-width: 900px; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 60px; align-items: center;
+  }
+  .section-inner.reverse { direction: rtl; }
+  .section-inner.reverse > * { direction: ltr; }
+
+  .section-text { }
+  .section-tag {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem; letter-spacing: 5px;
+    color: var(--accent); text-transform: uppercase;
+    margin-bottom: 12px;
+    opacity: 0.8;
+  }
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.6rem, 3vw, 2.5rem);
+    font-weight: 700; line-height: 1.2;
+    margin-bottom: 20px;
+    color: #fff;
+  }
+  .section-body {
+    font-size: 1rem; line-height: 1.8;
+    color: rgba(224,240,255,0.75);
+    font-weight: 300;
+  }
+  .fact-box {
+    margin-top: 20px;
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: rgba(224,240,255,0.85);
+  }
+  .fact-box strong { color: var(--gold); }
+
+  /* ─── VISUAL ELEMENTS ─── */
+  .visual-box {
+    display: flex; justify-content: center; align-items: center;
+    min-height: 300px;
+  }
+
+  /* BIG BANG */
+  .bigbang {
+    width: 240px; height: 240px;
+    position: relative;
+    display: flex; justify-content: center; align-items: center;
+  }
+  .bigbang-core {
+    width: 30px; height: 30px;
+    background: radial-gradient(circle, #fff 0%, #ffff00 40%, #ff6600 80%);
+    border-radius: 50%;
+    box-shadow: 0 0 60px #ff6600, 0 0 120px #ff3300;
+    animation: bangPulse 1.5s ease-in-out infinite;
+    z-index: 2;
+  }
+  @keyframes bangPulse {
+    0%,100% { transform: scale(1); box-shadow: 0 0 60px #ff6600, 0 0 120px #ff3300; }
+    50% { transform: scale(1.5); box-shadow: 0 0 100px #ffaa00, 0 0 200px #ff6600; }
+  }
+  .bang-ring {
+    position: absolute; border-radius: 50%;
+    border: 2px solid;
+    animation: ringExpand var(--speed) ease-out infinite;
+    opacity: 0;
+  }
+  @keyframes ringExpand {
+    0%   { transform: scale(0); opacity: 0.8; }
+    100% { transform: scale(4); opacity: 0; }
+  }
+
+  /* SOLAR SYSTEM */
+  .solar {
+    width: 260px; height: 260px;
+    position: relative;
+  }
+  .sun {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50px; height: 50px;
+    background: radial-gradient(circle, #fff8c0 0%, #ffd700 40%, #ff8c00 80%);
+    border-radius: 50%;
+    box-shadow: 0 0 30px #ffd700, 0 0 60px #ff8c00;
+    animation: sunPulse 3s ease-in-out infinite;
+  }
+  @keyframes sunPulse {
+    0%,100% { box-shadow: 0 0 30px #ffd700, 0 0 60px #ff8c00; }
+    50% { box-shadow: 0 0 50px #ffd700, 0 0 100px #ff8c00; }
+  }
+  .orbit {
+    position: absolute; top: 50%; left: 50%;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.1);
+    transform: translate(-50%, -50%);
+    animation: orbitSpin var(--period) linear infinite;
+  }
+  .planet-dot {
+    position: absolute; top: 0; left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--color);
+    box-shadow: 0 0 8px var(--color);
+  }
+
+  /* MOON IMPACT */
+  .impact-scene {
+    width: 240px; height: 240px;
+    position: relative;
+  }
+  .early-earth {
+    position: absolute; bottom: 20px; left: 20px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #cc4400 0%, #882200 40%, #441100 80%, #200800 100%);
+    box-shadow: 0 0 30px rgba(255,100,0,0.5), inset -20px -20px 40px rgba(0,0,0,0.6);
+    animation: earthQuake 0.5s ease-in-out infinite;
+  }
+  @keyframes earthQuake {
+    0%,100% { transform: translate(0,0); }
+    25% { transform: translate(-2px, 1px); }
+    75% { transform: translate(2px,-1px); }
+  }
+  .impactor {
+    position: absolute; top: 10px; right: 15px;
+    width: 50px; height: 50px;
+    border-radius: 40% 60% 55% 45%;
+    background: radial-gradient(circle at 40% 40%, #999 0%, #555 60%, #222 100%);
+    box-shadow: 0 0 15px rgba(255,150,50,0.5);
+    animation: impactFly 3s ease-in infinite;
+    transform-origin: center;
+  }
+  @keyframes impactFly {
+    0%   { transform: translate(0,0) rotate(0deg); opacity: 1; }
+    60%  { transform: translate(-60px, 60px) rotate(180deg); opacity: 1; }
+    70%  { transform: translate(-75px, 75px) rotate(200deg); opacity: 0; }
+    71%  { transform: translate(0,0) rotate(0deg); opacity: 0; }
+    100% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+  }
+  .impact-sparks {
+    position: absolute; top: 50%; left: 40%;
+    width: 0; height: 0;
+    animation: sparkBurst 3s ease-in infinite;
+  }
+  .spark {
+    position: absolute;
+    width: 3px; height: 10px;
+    background: linear-gradient(to bottom, #fff, #ff6600);
+    border-radius: 2px;
+    transform-origin: center bottom;
+    opacity: 0;
+  }
+  @keyframes sparkBurst {
+    0%,60%,100% { opacity: 0; transform: scale(0); }
+    70% { opacity: 1; transform: scale(1); }
+    85% { opacity: 0; transform: scale(1.5); }
+  }
+
+  /* ATMOSPHERE */
+  .atmo-earth {
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%,
+      #5ba8ff 0%, #2a6fff 20%, #1a3fa0 45%, #0d1f5e 70%, #050e2d 100%);
+    box-shadow:
+      0 0 40px rgba(0,100,255,0.4),
+      0 0 80px rgba(0,50,200,0.2);
+    position: relative;
+    animation: atmoGlow 4s ease-in-out infinite alternate;
+  }
+  .atmo-ring {
+    position: absolute; inset: -12px;
+    border-radius: 50%;
+    border: 8px solid rgba(100,200,255,0.12);
+    box-shadow: 0 0 20px rgba(100,200,255,0.3), inset 0 0 20px rgba(100,200,255,0.1);
+    animation: atmoBreath 3s ease-in-out infinite alternate;
+  }
+  .cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    filter: blur(4px);
+    animation: cloudDrift var(--cd) linear infinite;
+  }
+  @keyframes cloudDrift {
+    from { transform: translateX(-20px); opacity: 0; }
+    50% { opacity: 1; }
+    to   { transform: translateX(220px); opacity: 0; }
+  }
+  @keyframes atmoGlow {
+    from { box-shadow: 0 0 40px rgba(0,100,255,0.4), 0 0 80px rgba(0,50,200,0.2); }
+    to   { box-shadow: 0 0 60px rgba(0,150,255,0.6), 0 0 120px rgba(0,100,255,0.3); }
+  }
+  @keyframes atmoBreath {
+    from { opacity: 0.5; transform: scale(0.98); }
+    to   { opacity: 1; transform: scale(1.02); }
+  }
+
+  /* LIFE DNA */
+  .dna-container {
+    width: 120px; height: 240px;
+    position: relative;
+    overflow: hidden;
+  }
+  .dna-strand {
+    position: absolute; width: 100%; height: 100%;
+    animation: dnaRotate 4s linear infinite;
+  }
+  @keyframes dnaRotate { from{} to{ filter: hue-rotate(360deg); } }
+  .cell-burst {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: cellGrow var(--cg) ease-out infinite;
+    opacity: 0;
+  }
+  @keyframes cellGrow {
+    0% { transform: scale(0); opacity: 0.8; }
+    100% { transform: scale(3); opacity: 0; }
+  }
+
+  /* ─── TIMELINE ─── */
+  #timeline { background: linear-gradient(to bottom, var(--space), var(--nebula), var(--space)); }
+  .timeline-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 900; letter-spacing: 4px;
+    text-align: center; margin-bottom: 60px;
+    color: var(--accent); text-shadow: var(--glow);
+  }
+  .timeline-wrap {
+    max-width: 800px; width: 100%;
+    position: relative;
+  }
+  .timeline-line {
+    position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, transparent, var(--accent), var(--green), transparent);
+    transform: translateX(-50%);
+    box-shadow: 0 0 10px var(--accent);
+  }
+  .t-item {
+    display: flex; align-items: flex-start; gap: 30px;
+    margin-bottom: 50px;
+    opacity: 0; transform: translateX(-40px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .t-item.right {
+    flex-direction: row-reverse;
+    transform: translateX(40px);
+  }
+  .t-item.visible { opacity: 1; transform: translateX(0); }
+  .t-content {
+    width: calc(50% - 40px);
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 8px;
+    padding: 18px 22px;
+    position: relative;
+  }
+  .t-item.right .t-content { border-color: rgba(57,255,20,0.2); background: rgba(57,255,20,0.03); }
+  .t-dot {
+    position: absolute; left: 50%; top: 20px;
+    transform: translateX(-50%);
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent), 0 0 20px rgba(0,212,255,0.5);
+    z-index: 2;
+  }
+  .t-item.right .t-dot { background: var(--green); box-shadow: 0 0 10px var(--green), 0 0 20px rgba(57,255,20,0.5); }
+  .t-year {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem; color: var(--gold);
+    letter-spacing: 2px; margin-bottom: 6px;
+  }
+  .t-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem; font-weight: 700;
+    color: #fff; margin-bottom: 8px;
+  }
+  .t-desc { font-size: 0.85rem; color: rgba(224,240,255,0.65); line-height: 1.6; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    position: relative; z-index: 1;
+    text-align: center; padding: 60px 40px;
+    border-top: 1px solid rgba(0,212,255,0.1);
+    background: rgba(0,0,8,0.8);
+  }
+  .footer-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.5rem; font-weight: 900;
+    color: var(--accent); letter-spacing: 4px;
+    text-shadow: var(--glow);
+    margin-bottom: 16px;
+  }
+  .footer-sub { color: rgba(224,240,255,0.4); font-size: 0.85rem; letter-spacing: 2px; }
+
+  /* ─── PARTICLE NEBULA BG ─── */
+  .nebula-bg {
+    position: absolute; inset: 0; z-index: 0;
+    overflow: hidden; pointer-events: none;
+  }
+  .nebula-blob {
+    position: absolute; border-radius: 50%; filter: blur(80px);
+    animation: nebulaDrift var(--nd) ease-in-out infinite alternate;
+    opacity: 0.08;
+  }
+  @keyframes nebulaDrift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(var(--dx), var(--dy)) scale(1.2); }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media(max-width: 700px) {
+    .section-inner { grid-template-columns: 1fr; gap: 40px; }
+    .section-inner.reverse { direction: ltr; }
+    .timeline-line { left: 20px; }
+    .t-item, .t-item.right { flex-direction: column; transform: translateX(0) translateY(20px); }
+    .t-content { width: 100%; margin-left: 40px; }
+    .t-dot { left: 20px; }
+  }
+
+  /* reveal on scroll */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+
+<!-- Starfield -->
+<div id="starfield"></div>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-logo">🌍 ERDE</div>
+  <div class="nav-links">
+    <a href="#urknall">Urknall</a>
+    <a href="#solar">Sonnensystem</a>
+    <a href="#mond">Mond</a>
+    <a href="#atmo">Atmosphäre</a>
+    <a href="#leben">Leben</a>
+    <a href="#timeline">Zeitstrahl</a>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="nebula-bg">
+    <div class="nebula-blob" style="width:600px;height:600px;background:#0044ff;top:-200px;left:-200px;--nd:12s;--dx:80px;--dy:60px;"></div>
+    <div class="nebula-blob" style="width:500px;height:500px;background:#ff4400;bottom:-100px;right:-100px;--nd:15s;--dx:-60px;--dy:-40px;"></div>
+  </div>
+  <div class="hero-planet-wrap">
+    <div class="earth-glow"></div>
+    <canvas id="earth-canvas"></canvas>
+  </div>
+  <h1 class="hero-title">Die Entstehung<br>der Erde</h1>
+  <p class="hero-sub">4,5 Milliarden Jahre — Eine Reise durch die Zeit</p>
+  <div class="scroll-indicator">
+    <span>Scrollen</span>
+    <span class="scroll-arrow">↓</span>
+  </div>
+</section>
+
+<!-- ══ URKNALL ══ -->
+<section id="urknall">
+  <div class="nebula-bg">
+    <div class="nebula-blob" style="width:700px;height:400px;background:#ff6600;top:10%;left:20%;--nd:10s;--dx:40px;--dy:30px;opacity:0.06;"></div>
+  </div>
+  <div class="section-inner reveal">
+    <div class="section-text">
+      <div class="section-tag">Kapitel 01 · Vor 13,8 Milliarden Jahren</div>
+      <h2 class="section-title">Der Urknall</h2>
+      <p class="section-body">
+        Alles begann mit einer unvorstellbaren Explosion — dem <strong>Urknall</strong>. In einem einzigen Moment entstand das gesamte Universum: Raum, Zeit, Energie und Materie. Innerhalb von Millisekunden dehnte sich das Universum mit überlichtähnlicher Geschwindigkeit aus.
+      </p>
+      <p class="section-body" style="margin-top:14px;">
+        Die ersten Atome — hauptsächlich Wasserstoff und Helium — bildeten sich in den ersten Minuten. Aus diesen Gaswolken entstanden später die ersten Sterne und Galaxien.
+      </p>
+      <div class="fact-box">
+        <strong>⚡ Fakt:</strong> Das Universum ist heute noch 2,7 Kelvin warm — ein Echo des Urknalls, die sogenannte kosmische Hintergrundstrahlung.
+      </div>
+    </div>
+    <div class="visual-box">
+      <div class="bigbang">
+        <div class="bang-ring" style="width:60px;height:60px;--speed:2s;border-color:rgba(255,200,0,0.8);animation-delay:0s;"></div>
+        <div class="bang-ring" style="width:60px;height:60px;--speed:2s;border-color:rgba(255,100,0,0.6);animation-delay:0.4s;"></div>
+        <div class="bang-ring" style="width:60px;height:60px;--speed:2s;border-color:rgba(255,50,0,0.4);animation-delay:0.8s;"></div>
+        <div class="bang-ring" style="width:60px;height:60px;--speed:2s;border-color:rgba(200,0,255,0.3);animation-delay:1.2s;"></div>
+        <div class="bigbang-core"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SOLAR ══ -->
+<section id="solar" style="background:linear-gradient(180deg, var(--space) 0%, var(--nebula) 50%, var(--space) 100%);">
+  <div class="section-inner reverse reveal">
+    <div class="section-text">
+      <div class="section-tag">Kapitel 02 · Vor 4,6 Milliarden Jahren</div>
+      <h2 class="section-title">Entstehung des Sonnensystems</h2>
+      <p class="section-body">
+        Eine riesige Gaswolke aus Wasserstoff, Helium und Staub begann unter ihrer eigenen Schwerkraft zusammenzubrechen. Im Zentrum verdichtete sich die Materie zu einem glühenden Ball — unserer <strong>Sonne</strong>. 
+      </p>
+      <p class="section-body" style="margin-top:14px;">
+        Die übrige Materie bildete eine rotierende Scheibe. Innerhalb weniger Millionen Jahre entstanden daraus die Planeten — durch Zusammenstöße und Anziehungskräfte wuchsen kleine Gesteinsbrocken zu immer größeren Körpern.
+      </p>
+      <div class="fact-box">
+        <strong>☀️ Fakt:</strong> Die Sonne enthält 99,8% der gesamten Masse unseres Sonnensystems!
+      </div>
+    </div>
+    <div class="visual-box">
+      <div class="solar">
+        <div class="sun"></div>
+        <!-- Merkur -->
+        <div class="orbit" style="width:90px;height:90px;--period:4s;">
+          <div class="planet-dot" style="width:8px;height:8px;--color:#aaa;top:0;left:50%;"></div>
+        </div>
+        <!-- Venus -->
+        <div class="orbit" style="width:120px;height:120px;--period:7s;">
+          <div class="planet-dot" style="width:10px;height:10px;--color:#e8c080;top:0;left:50%;"></div>
+        </div>
+        <!-- Erde -->
+        <div class="orbit" style="width:160px;height:160px;--period:10s;">
+          <div class="planet-dot" style="width:12px;height:12px;--color:#4080ff;top:0;left:50%;"></div>
+        </div>
+        <!-- Mars -->
+        <div class="orbit" style="width:200px;height:200px;--period:16s;">
+          <div class="planet-dot" style="width:9px;height:9px;--color:#c0402a;top:0;left:50%;"></div>
+        </div>
+        <!-- Jupiter -->
+        <div class="orbit" style="width:245px;height:245px;--period:25s;">
+          <div class="planet-dot" style="width:18px;height:18px;--color:#c8a060;top:0;left:50%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MOND ══ -->
+<section id="mond">
+  <div class="nebula-bg">
+    <div class="nebula-blob" style="width:500px;height:500px;background:#ff4400;bottom:0;right:0;--nd:9s;--dx:-50px;--dy:-30px;opacity:0.07;"></div>
+  </div>
+  <div class="section-inner reveal">
+    <div class="section-text">
+      <div class="section-tag">Kapitel 03 · Vor 4,5 Milliarden Jahren</div>
+      <h2 class="section-title">Entstehung der Erde & des Mondes</h2>
+      <p class="section-body">
+        Die frühe Erde war ein glühender Feuerball aus geschmolzenem Gestein. Dann ereignete sich eine der gewaltigsten Katastrophen der Erdgeschichte: Ein marsgroßer Himmelskörper namens <strong>Theia</strong> traf die Erde mit voller Wucht.
+      </p>
+      <p class="section-body" style="margin-top:14px;">
+        Der Einschlag schleuderte riesige Mengen Material ins All. Diese Trümmer versammelten sich im Erdorbit und formten sich zum <strong>Mond</strong>. Gleichzeitig begann die Erde langsam abzukühlen und eine erste feste Kruste zu bilden.
+      </p>
+      <div class="fact-box">
+        <strong>🌕 Fakt:</strong> Der Mond entfernt sich jedes Jahr um etwa 3,8 cm von der Erde!
+      </div>
+    </div>
+    <div class="visual-box">
+      <div class="impact-scene">
+        <div class="early-earth"></div>
+        <div class="impactor"></div>
+        <div class="impact-sparks">
+          <div class="spark" style="transform:rotate(0deg);"></div>
+          <div class="spark" style="transform:rotate(40deg);"></div>
+          <div class="spark" style="transform:rotate(80deg);"></div>
+          <div class="spark" style="transform:rotate(130deg);"></div>
+          <div class="spark" style="transform:rotate(180deg);"></div>
+          <div class="spark" style="transform:rotate(230deg);"></div>
+          <div class="spark" style="transform:rotate(280deg);"></div>
+          <div class="spark" style="transform:rotate(320deg);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ATMOSPHÄRE ══ -->
+<section id="atmo" style="background:linear-gradient(180deg, var(--space) 0%, #001535 50%, var(--space) 100%);">
+  <div class="section-inner reverse reveal">
+    <div class="section-text">
+      <div class="section-tag">Kapitel 04 · Vor 4 Milliarden Jahren</div>
+      <h2 class="section-title">Atmosphäre & Ozeane</h2>
+      <p class="section-body">
+        Als die Erde abkühlte, entwich aus Vulkanen Gas — hauptsächlich Wasserdampf, Kohlendioxid und Stickstoff. Dieser Wasserdampf kondensierte und fiel als <strong>Regen</strong> — über Millionen Jahre entstanden so die ersten Ozeane.
+      </p>
+      <p class="section-body" style="margin-top:14px;">
+        Zusätzlich brachten Kometen und Asteroiden riesige Mengen Wasser auf die Erde. Erst die späteren <strong>Cyanobakterien</strong> reicherten die Atmosphäre durch Fotosynthese mit Sauerstoff an — die "Große Oxidation" vor 2,4 Milliarden Jahren.
+      </p>
+      <div class="fact-box">
+        <strong>🌊 Fakt:</strong> Über 70% der Erdoberfläche ist heute mit Wasser bedeckt.
+      </div>
+    </div>
+    <div class="visual-box">
+      <div style="position:relative;width:220px;height:220px;">
+        <div class="atmo-earth">
+          <div class="atmo-ring"></div>
+          <div class="cloud" style="width:50px;height:20px;top:40%;--cd:6s;animation-delay:0s;"></div>
+          <div class="cloud" style="width:35px;height:15px;top:25%;--cd:8s;animation-delay:2s;"></div>
+          <div class="cloud" style="width:60px;height:25px;top:60%;--cd:5s;animation-delay:1s;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LEBEN ══ -->
+<section id="leben">
+  <div class="nebula-bg">
+    <div class="nebula-blob" style="width:600px;height:400px;background:#00ff44;bottom:10%;left:10%;--nd:11s;--dx:60px;--dy:40px;opacity:0.05;"></div>
+  </div>
+  <div class="section-inner reveal">
+    <div class="section-text">
+      <div class="section-tag">Kapitel 05 · Vor 3,8 Milliarden Jahren</div>
+      <h2 class="section-title">Entstehung des Lebens</h2>
+      <p class="section-body">
+        In den Tiefen der Ozeane — vermutlich an heißen hydrothermalen Schloten — entstanden die ersten Moleküle, die sich selbst kopieren konnten. Aus diesen einfachen chemischen Reaktionen entwickelten sich die ersten <strong>Einzeller</strong>.
+      </p>
+      <p class="section-body" style="margin-top:14px;">
+        Über Milliarden Jahre der Evolution entstanden vielzellige Organismen, Pflanzen, Tiere und schließlich — erst vor ca. 300.000 Jahren — der <strong>Homo sapiens</strong>. Wir sind Kinder des Kosmos.
+      </p>
+      <div class="fact-box">
+        <strong>🧬 Fakt:</strong> Alle Lebewesen auf der Erde teilen denselben genetischen Code — wir stammen alle von einem gemeinsamen Vorfahren ab.
+      </div>
+    </div>
+    <div class="visual-box">
+      <div style="position:relative;width:200px;height:200px;display:flex;justify-content:center;align-items:center;">
+        <div class="cell-burst" style="width:30px;height:30px;top:50%;left:50%;transform:translate(-50%,-50%);--cg:2s;animation-delay:0s;"></div>
+        <div class="cell-burst" style="width:20px;height:20px;top:30%;left:40%;transform:translate(-50%,-50%);--cg:2.5s;animation-delay:0.5s;border-color:var(--gold);box-shadow:0 0 8px var(--gold);"></div>
+        <div class="cell-burst" style="width:25px;height:25px;top:65%;left:60%;transform:translate(-50%,-50%);--cg:1.8s;animation-delay:1s;border-color:#ff6b35;box-shadow:0 0 8px #ff6b35;"></div>
+        <!-- DNA SVG -->
+        <svg width="80" height="180" viewBox="0 0 80 180">
+          <defs>
+            <filter id="glow"><feGaussianBlur stdDeviation="2" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <g filter="url(#glow)" style="animation:dnaAnim 3s linear infinite;">
+            <!-- Strand 1 -->
+            <path d="M20,10 C60,30 20,60 60,80 C20,100 60,120 20,140 C60,160 20,175 40,175" stroke="#00d4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <!-- Strand 2 -->
+            <path d="M60,10 C20,30 60,60 20,80 C60,100 20,120 60,140 C20,160 60,175 40,175" stroke="#39ff14" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <!-- Rungs -->
+            <line x1="38" y1="22" x2="42" y2="22" stroke="#fff" stroke-width="2" opacity="0.7"/>
+            <line x1="28" y1="42" x2="52" y2="42" stroke="#fff" stroke-width="2" opacity="0.7"/>
+            <line x1="40" y1="62" x2="40" y2="62" stroke="#fff" stroke-width="2" opacity="0.7"/>
+            <line x1="25" y1="80" x2="55" y2="80" stroke="#ffd700" stroke-width="2" opacity="0.8"/>
+            <line x1="36" y1="100" x2="44" y2="100" stroke="#fff" stroke-width="2" opacity="0.7"/>
+            <line x1="26" y1="120" x2="54" y2="120" stroke="#ffd700" stroke-width="2" opacity="0.8"/>
+            <line x1="38" y1="140" x2="42" y2="140" stroke="#fff" stroke-width="2" opacity="0.7"/>
+            <line x1="30" y1="158" x2="50" y2="158" stroke="#fff" stroke-width="2" opacity="0.7"/>
+          </g>
+        </svg>
+        <style>@keyframes dnaAnim{from{filter:hue-rotate(0deg) drop-shadow(0 0 5px #00d4ff);}to{filter:hue-rotate(360deg) drop-shadow(0 0 12px #39ff14);}}</style>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TIMELINE ══ -->
+<section id="timeline">
+  <h2 class="timeline-title reveal">⏱ Zeitstrahl der Erdgeschichte</h2>
+  <div class="timeline-wrap">
+    <div class="timeline-line"></div>
+
+    <div class="t-item">
+      <div class="t-dot"></div>
+      <div class="t-content">
+        <div class="t-year">VOR 13,8 MRD. JAHREN</div>
+        <div class="t-name">💥 Der Urknall</div>
+        <div class="t-desc">Entstehung von Raum, Zeit, Energie und Materie. Das Universum beginnt sich auszudehnen.</div>
+      </div>
+    </div>
+
+    <div class="t-item right">
+      <div class="t-dot"></div>
+      <div class="t-content">
+        <div class="t-year">VOR 13,6 MRD. JAHREN</div>
+        <div class="t-name">⭐ Erste Sterne & Galaxien</div>
+        <div class="t-desc">Gaswolken verdichten sich. Die ersten Sterne zünden und erhellen das dunkle Universum.</div>
+      </div>
+    </div>
+
+    <div class="t-item">
+      <div class="t-dot"></div>
+      <div class="t-content">
+        <div class="t-year">VOR 4,6 MRD. JAHREN</div>
+        <div class="t-name">☀️ Entstehung der Sonne</div>
+        <div class="t-desc">Eine Gaswolke kollabiert. Im Zentrum entsteht unsere Sonne, darum herum eine protoplanetare Scheibe.</div>
+      </div>
+    </div>
+
+    <div class="t-item right">
+      <div class="t-dot"></div>
+      <div class="t-content">
+        <div class="t-year">VOR 4,5 MRD. JAHREN</div>
+        <div class="t-name">🌍 Entstehung der Erde</div>
+        <div class="t-desc">Gesteinsbrocken kollidieren und wachsen zur frühen Erde. Vulkane und Lavaströme überall.</div>
+      </div>
+    </div>
+
+    <div class="t-item">
+      <div class="t-dot"></div>
+      <div class="t-content">
+        <div class="t-year">VOR 4,5 MRD. JAHREN</div>
+        <div class="t-name">🌕 Der Große Einschlag</div>
+        <div class="t-desc">Theia trifft die Erde. Die Trümmer bilden den Mond. Die Erde beginnt abzukühlen.</div>
+      </div>
+    </div>
+
+    <div class="t-item right">
+      <div class="t-dot"></div>
+      <div class="t-content">
+        <div class="t-year">VOR 4 MRD. JAHREN</div>
+        <div class="t-name">🌊 Erste Ozeane</div>
+        <div class="t-desc">Wasserdampf kondensiert zu Regen. Über Millionen Jahre entstehen die ersten Weltmeere.</div>
+      </div>
+    </div>
+
+    <div class="t-item">
+      <div class="t-dot"></div>
+      <div class="t-content">
+        <div class="t-year">VOR 3,8 MRD. JAHREN</div>
+        <div class="t-name">🦠 Erstes Leben</div>
+        <div class="t-desc">Die ersten Einzeller entstehen in hydrothermalen Schloten. Der Beginn aller biologischen Vielfalt.</div>
+      </div>
+    </div>
+
+    <div class="t-item right">
+      <div class="t-dot"></div>
+      <div class="t-content">
+        <div class="t-year">VOR 2,4 MRD. JAHREN</div>
+        <div class="t-name">🫧 Sauerstoff in der Atmosphäre</div>
+        <div class="t-desc">Cyanobakterien produzieren Sauerstoff durch Fotosynthese. Die Erde verwandelt sich für immer.</div>
+      </div>
+    </div>
+
+    <div class="t-item">
+      <div class="t-dot"></div>
+      <div class="t-content">
+        <div class="t-year">VOR 600 MIO. JAHREN</div>
+        <div class="t-name">🐚 Vielzellige Lebewesen</div>
+        <div class="t-desc">Das Leben explodiert in Vielfalt. Erste Tiere, Pflanzen und komplexe Ökosysteme entstehen.</div>
+      </div>
+    </div>
+
+    <div class="t-item right">
+      <div class="t-dot"></div>
+      <div class="t-content">
+        <div class="t-year">VOR 300.000 JAHREN</div>
+        <div class="t-name">🧍 Homo Sapiens</div>
+        <div class="t-desc">Der moderne Mensch erscheint auf der Erde — das bisher letzte Kapitel einer 4,5 Milliarden Jahre langen Geschichte.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">🌍 ENTSTEHUNG DER ERDE</div>
+  <p class="footer-sub">Ein Schulprojekt · Reise durch 13,8 Milliarden Jahre</p>
+</footer>
+
+<script>
+  // ── Starfield ──
+  const sf = document.getElementById('starfield');
+  for (let i = 0; i < 250; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%; left:${Math.random()*100}%;
+      --dur:${Math.random()*4+2}s;
+      animation-delay:${Math.random()*5}s;
+    `;
+    sf.appendChild(s);
+  }
+
+  // Occasionally a shooting star
+  function shootingStar() {
+    const s = document.createElement('div');
+    s.style.cssText = `
+      position:absolute;
+      top:${Math.random()*60}%;
+      left:${Math.random()*80}%;
+      width:${Math.random()*80+40}px;
+      height:1px;
+      background:linear-gradient(to right, rgba(255,255,255,0), #fff);
+      transform:rotate(-30deg);
+      animation:shoot 0.8s linear forwards;
+    `;
+    sf.appendChild(s);
+    setTimeout(() => s.remove(), 900);
+  }
+  const shootStyle = document.createElement('style');
+  shootStyle.textContent = `@keyframes shoot{from{opacity:1;transform:translateX(0) rotate(-30deg);}to{opacity:0;transform:translateX(200px) rotate(-30deg);}}`;
+  document.head.appendChild(shootStyle);
+  setInterval(shootingStar, 3000);
+
+  // ── Custom Cursor ──
+  const cursor = document.getElementById('cursor');
+  const dot = document.getElementById('cursor-dot');
+  let mx=0, my=0, cx=0, cy=0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cx += (mx - cx) * 0.15;
+    cy += (my - cy) * 0.15;
+    cursor.style.left = cx - 10 + 'px';
+    cursor.style.top  = cy - 10 + 'px';
+    dot.style.left = mx - 2.5 + 'px';
+    dot.style.top  = my - 2.5 + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  // ── Scroll Reveal ──
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal, .t-item').forEach(el => observer.observe(el));
+</script>
+
+<!-- Canvas Earth Globe -->
+<script>
+(function () {
+  const canvas = document.getElementById('earth-canvas');
+  const S = 320;
+  canvas.width = S; canvas.height = S;
+  const ctx = canvas.getContext('2d');
+  const cx = S / 2, cy = S / 2, R = 148;
+
+  // ── Continent outlines as lon/lat arrays ──
+  // Each continent = array of [lon, lat] in degrees
+  const continents = [
+    // North America
+    { color: '#3a7d44', pts: [
+      [-168,72],[-140,70],[-120,68],[-100,70],[-85,68],[-75,63],[-65,60],
+      [-55,47],[-53,47],[-60,44],[-66,43],[-70,42],[-76,35],[-80,32],
+      [-82,30],[-88,30],[-90,29],[-97,26],[-105,23],[-110,23],[-118,29],
+      [-120,34],[-124,37],[-124,48],[-130,54],[-140,58],[-150,60],
+      [-155,59],[-162,60],[-168,63],[-168,72]
+    ]},
+    // Greenland
+    { color: '#c8dde0', pts: [
+      [-45,83],[-20,83],[-15,78],[-18,75],[-22,70],[-30,68],[-45,65],
+      [-55,65],[-58,68],[-58,72],[-50,78],[-45,83]
+    ]},
+    // South America
+    { color: '#3a7d44', pts: [
+      [-80,12],[-76,8],[-62,10],[-50,5],[-35,5],[-35,-5],[-38,-15],
+      [-40,-22],[-45,-24],[-48,-28],[-52,-33],[-58,-38],[-65,-42],
+      [-68,-50],[-70,-55],[-75,-52],[-72,-47],[-70,-42],[-72,-32],
+      [-70,-18],[-76,-8],[-80,0],[-80,12]
+    ]},
+    // Europe
+    { color: '#3a7d44', pts: [
+      [-10,36],[0,36],[5,44],[10,44],[15,38],[18,40],[22,38],[28,36],
+      [36,36],[30,42],[32,47],[28,50],[22,55],[18,58],[12,58],[8,58],
+      [5,52],[0,50],[-5,48],[-10,44],[-10,36]
+    ]},
+    // Scandinavia
+    { color: '#3a7d44', pts: [
+      [5,58],[8,58],[14,56],[18,56],[24,60],[28,65],[30,70],[26,72],
+      [20,70],[16,68],[12,66],[8,62],[5,58]
+    ]},
+    // Africa
+    { color: '#3a7d44', pts: [
+      [-18,16],[-16,20],[-12,24],[-5,24],[0,22],[10,22],[20,22],
+      [32,22],[38,18],[42,12],[44,8],[42,2],[40,-4],[36,-10],
+      [34,-18],[32,-25],[28,-32],[22,-35],[18,-34],[16,-30],
+      [12,-22],[10,-10],[8,4],[4,5],[0,5],[-5,5],[-8,5],
+      [-10,8],[-16,12],[-18,16]
+    ]},
+    // Madagascar
+    { color: '#3a7d44', pts: [
+      [44,-12],[46,-14],[50,-16],[50,-22],[47,-25],[44,-24],[43,-20],[44,-12]
+    ]},
+    // Asia (main)
+    { color: '#3a7d44', pts: [
+      [36,36],[42,38],[48,38],[52,32],[58,22],[60,18],[70,20],[76,8],
+      [80,12],[80,22],[76,28],[72,34],[68,36],[64,38],[60,44],[56,46],
+      [60,52],[60,58],[64,62],[68,68],[72,74],[80,78],[90,78],[100,72],
+      [110,68],[120,62],[130,60],[135,55],[132,48],[130,42],[122,32],
+      [120,26],[112,20],[106,12],[102,2],[100,-2],[104,-8],[108,-8],
+      [115,-8],[120,-10],[125,-8],[130,0],[132,5],[130,12],[126,22],
+      [120,28],[116,38],[112,42],[106,48],[100,52],[96,56],[90,60],
+      [84,62],[80,56],[76,50],[72,46],[68,42],[64,40],[58,40],[52,40],
+      [48,42],[44,40],[40,38],[36,36]
+    ]},
+    // Japan
+    { color: '#3a7d44', pts: [
+      [130,32],[132,34],[134,36],[136,38],[138,40],[140,42],[142,44],
+      [141,42],[139,38],[137,35],[134,33],[131,31],[130,32]
+    ]},
+    // Australia
+    { color: '#3a7d44', pts: [
+      [114,-22],[118,-20],[122,-18],[128,-14],[132,-12],[136,-12],
+      [140,-14],[136,-18],[140,-22],[146,-24],[150,-26],[152,-30],
+      [154,-34],[150,-38],[148,-38],[144,-38],[140,-36],[136,-34],
+      [130,-32],[126,-34],[122,-34],[118,-32],[114,-30],[112,-26],[114,-22]
+    ]},
+    // New Zealand (simplified)
+    { color: '#3a7d44', pts: [
+      [166,-44],[168,-42],[170,-40],[172,-38],[174,-36],[172,-34],
+      [170,-36],[168,-40],[166,-44]
+    ]},
+    // Antarctica
+    { color: '#ddeeff', pts: [
+      [-180,-70],[-160,-68],[-140,-72],[-120,-68],[-100,-70],[-80,-68],
+      [-60,-72],[-40,-70],[-20,-72],[0,-70],[20,-72],[40,-68],[60,-70],
+      [80,-68],[100,-70],[120,-68],[140,-72],[160,-68],[180,-70],
+      [180,-90],[-180,-90],[-180,-70]
+    ]},
+  ];
+
+  // Convert lon/lat to equirectangular x,y on a texture strip
+  // x: 0..textureW = -180..180 lon, y: 0..textureH = 90..-90 lat
+  const TW = 1024, TH = 512;
+  function lonlatToXY(lon, lat) {
+    return [
+      ((lon + 180) / 360) * TW,
+      ((90 - lat) / 180) * TH
+    ];
+  }
+
+  // Build offscreen texture canvas
+  const tex = document.createElement('canvas');
+  tex.width = TW; tex.height = TH;
+  const tc = tex.getContext('2d');
+
+  // Ocean
+  const oceanGrad = tc.createLinearGradient(0, 0, 0, TH);
+  oceanGrad.addColorStop(0,   '#0a2a6e');
+  oceanGrad.addColorStop(0.3, '#1155aa');
+  oceanGrad.addColorStop(0.6, '#1a6abf');
+  oceanGrad.addColorStop(1,   '#0a2a6e');
+  tc.fillStyle = oceanGrad;
+  tc.fillRect(0, 0, TW, TH);
+
+  // Draw continents
+  for (const cont of continents) {
+    tc.beginPath();
+    for (let i = 0; i < cont.pts.length; i++) {
+      const [x, y] = lonlatToXY(cont.pts[i][0], cont.pts[i][1]);
+      i === 0 ? tc.moveTo(x, y) : tc.lineTo(x, y);
+    }
+    tc.closePath();
+    tc.fillStyle = cont.color;
+    tc.fill();
+    tc.strokeStyle = 'rgba(60,120,50,0.5)';
+    tc.lineWidth = 1;
+    tc.stroke();
+  }
+
+  // Ice caps (north pole area tint)
+  const iceN = tc.createRadialGradient(TW/2, 0, 0, TW/2, 0, TH*0.18);
+  iceN.addColorStop(0, 'rgba(220,235,255,0.9)');
+  iceN.addColorStop(1, 'rgba(220,235,255,0)');
+  tc.fillStyle = iceN;
+  tc.fillRect(0, 0, TW, TH * 0.18);
+
+  // Cloud layer texture
+  const cloudTex = document.createElement('canvas');
+  cloudTex.width = TW; cloudTex.height = TH;
+  const cc = cloudTex.getContext('2d');
+  // Random cloud patches
+  const rng = (s) => { let x=s; return ()=>{ x=(x*9301+49297)%233280; return x/233280; }; };
+  const rand = rng(42);
+  for (let i = 0; i < 180; i++) {
+    const cx2 = rand() * TW;
+    const cy2 = rand() * TH;
+    const rx = 20 + rand() * 80;
+    const ry = 8 + rand() * 30;
+    const alpha = 0.08 + rand() * 0.22;
+    const g = cc.createRadialGradient(cx2, cy2, 0, cx2, cy2, rx);
+    g.addColorStop(0, `rgba(255,255,255,${alpha})`);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    cc.fillStyle = g;
+    cc.beginPath();
+    cc.ellipse(cx2, cy2, rx, ry, 0, 0, Math.PI * 2);
+    cc.fill();
+  }
+
+  // ── Sphere projection renderer ──
+  let angle = 0;        // rotation angle in radians
+  let cloudAngle = 0;
+
+  function sampleTexture(texCtx, u, v) {
+    // u,v in [0,1]
+    const px = Math.floor(u * TW) % TW;
+    const py = Math.floor(v * TH);
+    const d = texCtx.getImageData(px < 0 ? px + TW : px, Math.min(py, TH-1), 1, 1).data;
+    return [d[0], d[1], d[2], d[3]];
+  }
+
+  // Pre-read texture data for speed
+  const earthData = tc.getImageData(0, 0, TW, TH);
+  const cloudData = cc.getImageData(0, 0, TW, TH);
+
+  function getPixel(data, u, v) {
+    let px = Math.floor(u * TW) % TW;
+    if (px < 0) px += TW;
+    const py = Math.min(Math.floor(v * TH), TH - 1);
+    const idx = (py * TW + px) * 4;
+    return [data.data[idx], data.data[idx+1], data.data[idx+2], data.data[idx+3]];
+  }
+
+  function render() {
+    const imgData = ctx.createImageData(S, S);
+    const buf = imgData.data;
+
+    // Sun direction (upper-left)
+    const sunX = -0.6, sunY = -0.5, sunZ = 0.8;
+    const sunLen = Math.sqrt(sunX*sunX + sunY*sunY + sunZ*sunZ);
+    const sx = sunX/sunLen, sy = sunY/sunLen, sz = sunZ/sunLen;
+
+    for (let py = 0; py < S; py++) {
+      for (let px = 0; px < S; px++) {
+        // Normalize to sphere coords
+        const nx = (px - cx) / R;
+        const ny = (py - cy) / R;
+        const d2 = nx*nx + ny*ny;
+        if (d2 > 1) continue; // outside sphere
+
+        const nz = Math.sqrt(1 - d2);
+
+        // Sphere normal
+        const dot = nx*sx + ny*sy + nz*sz;
+        const diffuse = Math.max(0, dot);
+        const ambient = 0.18;
+        const light = ambient + diffuse * 0.82;
+
+        // Rotate sphere → lon/lat
+        // Apply tilt (x rotation ~15 deg)
+        const tilt = 0.26;
+        const ny2 = ny * Math.cos(tilt) - nz * Math.sin(tilt);
+        const nz2 = ny * Math.sin(tilt) + nz * Math.cos(tilt);
+
+        const lat = Math.asin(-ny2);           // -π/2 .. π/2
+        const lon = Math.atan2(nx, nz2);       // -π .. π
+
+        // UV with rotation offset
+        const u = ((lon / (Math.PI * 2)) + angle / (Math.PI * 2) + 0.5 + 1) % 1;
+        const v = (lat / Math.PI) + 0.5;
+
+        // Cloud UV with slightly different rotation
+        const cu = ((lon / (Math.PI * 2)) + cloudAngle / (Math.PI * 2) + 0.5 + 1) % 1;
+
+        const [r, g, b] = getPixel(earthData, u, v);
+        const [cr, cg, cb, ca] = getPixel(cloudData, cu, v);
+        const cf = ca / 255;
+
+        // Blend earth + clouds
+        const fr = r * (1 - cf) + cr * cf;
+        const fg = g * (1 - cf) + cg * cf;
+        const fb = b * (1 - cf) + cb * cf;
+
+        // Apply lighting
+        const idx2 = (py * S + px) * 4;
+        buf[idx2 + 0] = Math.min(255, fr * light + (light > 0.5 ? 10 : 0));
+        buf[idx2 + 1] = Math.min(255, fg * light);
+        buf[idx2 + 2] = Math.min(255, fb * light + (light < 0.3 ? 8 : 0));
+        buf[idx2 + 3] = 255;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    // Atmosphere rim glow
+    const grd = ctx.createRadialGradient(cx, cy, R * 0.88, cx, cy, R * 1.12);
+    grd.addColorStop(0, 'rgba(60,140,255,0)');
+    grd.addColorStop(0.6, 'rgba(80,160,255,0.13)');
+    grd.addColorStop(1, 'rgba(120,200,255,0.0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.12, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Clip to circle
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.restore();
+
+    angle += 0.004;
+    cloudAngle += 0.0055;
+    requestAnimationFrame(render);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
